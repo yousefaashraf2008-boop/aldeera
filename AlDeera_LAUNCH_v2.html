@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Al Deera — Bahrain AI Concierge</title>
+<meta name="description" content="Bahrain's smartest AI concierge. Find cars, flats, restaurants and more.">
+<meta property="og:title" content="Al Deera — Bahrain AI Concierge">
+<meta property="og:description" content="Ask anything about Bahrain. Cars, flats, food, jobs.">
+<meta property="og:image" content="https://i.imgur.com/placeholder.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;
+  --gold-bg:rgba(201,168,76,0.09);
+  --gold-border:rgba(201,168,76,0.22);
+  --glass:rgba(255,255,255,0.035);
+  --border:rgba(255,255,255,0.08);
+  --text:#EDE8DF;
+  --muted:rgba(237,232,223,0.42);
+  --dim:rgba(237,232,223,0.18);
+  --success:#4CD964;
+  --danger:#FF6B6B;
+  --bg:#080808;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',system-ui,sans-serif;
+  font-weight:400;
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';
+  position:fixed;
+  top:-25vh;left:50%;
+  transform:translateX(-50%);
+  width:80vw;height:80vw;
+  background:radial-gradient(ellipse,rgba(201,168,76,0.05) 0%,transparent 65%);
+  pointer-events:none;z-index:0;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  background:rgba(8,8,8,0.7);
+  border-bottom:1px solid var(--border);
+  animation:fadeDown .6s ease both;
+}
+.nav-left{display:flex;align-items:center;gap:11px}
+.logo-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#000;font-weight:800;
+  box-shadow:0 0 18px rgba(201,168,76,0.28);
+}
+.logo-text{font-family:'DM Serif Display',serif;font-size:17px;letter-spacing:-.2px}
+.logo-badge{
+  font-size:10px;font-weight:600;letter-spacing:.9px;
+  color:var(--gold);background:var(--gold-bg);
+  border:1px solid var(--gold-border);border-radius:20px;padding:3px 8px;
+}
+.nav-right{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--success);
+  box-shadow:0 0 8px var(--success);
+  animation:pulse-dot 2s ease-in-out infinite;
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:100px 32px 60px;
+  position:relative;z-index:1;text-align:center;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--gold-bg);border:1px solid var(--gold-border);
+  border-radius:20px;padding:6px 15px;margin-bottom:32px;
+  font-size:11px;font-weight:500;letter-spacing:1.3px;
+  color:var(--gold);text-transform:uppercase;
+  animation:fadeUp .8s .15s ease both;
+}
+.hero-title{
+  font-family:'DM Serif Display',serif;
+  font-size:clamp(58px,10vw,108px);
+  font-weight:400;letter-spacing:-4px;line-height:.92;
+  margin-bottom:22px;color:var(--text);
+  animation:fadeUp .9s .28s ease both;
+}
+.hero-title em{font-style:italic;color:var(--gold)}
+.hero-sub{
+  font-size:16px;font-weight:300;color:var(--muted);
+  letter-spacing:-.2px;line-height:1.65;
+  max-width:400px;margin:0 auto 48px;
+  animation:fadeUp .9s .38s ease both;
+}
+
+/* SEARCH */
+.search-wrap{
+  width:100%;max-width:560px;
+  animation:fadeUp .9s .48s ease both;
+}
+.search-bar{
+  width:100%;display:flex;align-items:center;gap:11px;
+  background:rgba(255,255,255,0.038);
+  border:1px solid var(--border);border-radius:18px;
+  padding:13px 14px 13px 18px;
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  transition:border-color .3s,box-shadow .3s;cursor:text;
+}
+.search-bar:focus-within{
+  border-color:var(--gold-border);
+  box-shadow:0 0 0 1px rgba(201,168,76,0.09),0 20px 60px rgba(0,0,0,.5);
+}
+.search-bar input{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:15px;font-weight:400;letter-spacing:-.2px;
+}
+.search-bar input::placeholder{color:var(--muted)}
+.s-icon{color:var(--muted);flex-shrink:0;transition:color .2s}
+.search-bar:focus-within .s-icon{color:var(--gold)}
+.send-btn{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--gold);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:transform .2s,box-shadow .2s,opacity .2s;
+  box-shadow:0 4px 18px rgba(201,168,76,.32);
+  opacity:0;pointer-events:none;
+}
+.send-btn.vis{opacity:1;pointer-events:auto}
+.send-btn:hover{transform:scale(1.08);box-shadow:0 6px 26px rgba(201,168,76,.48)}
+.send-btn:active{transform:scale(.95)}
+
+/* QUICK PROMPTS */
+.qps{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  margin-top:16px;
+  animation:fadeUp .9s .57s ease both;
+}
+.qp{
+  background:rgba(255,255,255,.024);border:1px solid var(--border);
+  border-radius:20px;padding:7px 14px;
+  color:var(--muted);font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:400;cursor:pointer;
+  transition:all .22s ease;white-space:nowrap;
+}
+.qp:hover{border-color:var(--gold-border);color:var(--gold);background:var(--gold-bg);transform:translateY(-1px)}
+
+/* TICKER */
+.ticker-wrap{
+  width:100%;max-width:580px;overflow:hidden;
+  margin-top:48px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,black 8%,black 92%,transparent);
+  animation:fadeUp .9s .65s ease both;
+}
+.ticker-inner{display:flex;gap:10px;animation:tick 30s linear infinite}
+.tick{
+  flex-shrink:0;
+  background:rgba(255,255,255,.024);border:1px solid var(--border);
+  border-radius:11px;padding:10px 15px;min-width:128px;
+}
+.tick-lbl{font-size:10px;color:var(--dim);margin-bottom:3px;letter-spacing:.2px}
+.tick-val{font-size:14px;font-weight:600;letter-spacing:-.3px;margin-bottom:2px}
+.tick-d{font-size:11px}
+.up{color:var(--success)}.dn{color:var(--danger)}.lv{color:var(--gold)}
+
+/* RESULTS */
+.results{
+  display:none;
+  position:relative;z-index:1;
+  padding:24px 32px 80px;
+  max-width:720px;margin:0 auto;
+}
+
+/* AI PANEL */
+.ai-panel{
+  background:rgba(255,255,255,.032);
+  border:1px solid var(--border);border-radius:20px;
+  padding:22px 26px;margin-bottom:22px;
+  backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);
+  animation:fadeUp .45s ease both;
+}
+.ai-head{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.ai-av{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),#8B6914);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:#000;flex-shrink:0;font-weight:800;
+}
+.ai-title{font-size:11px;font-weight:600;letter-spacing:.7px;color:var(--gold);text-transform:uppercase}
+.ai-sub{font-size:11px;color:var(--muted)}
+.ai-div{height:1px;background:linear-gradient(90deg,rgba(201,168,76,.22),transparent);margin-bottom:14px}
+.ai-body{font-size:14px;line-height:1.78;color:var(--text);white-space:pre-wrap;word-break:break-word}
+
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse-dot 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+.dot-lbl{font-size:13px;color:var(--muted);margin-left:8px}
+
+.spinner{
+  width:14px;height:14px;border-radius:50%;
+  border:1.5px solid rgba(201,168,76,.25);border-top-color:var(--gold);
+  animation:spin .9s linear infinite;margin-left:auto;
+}
+
+/* LISTINGS */
+.listings-lbl{font-size:11px;font-weight:500;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:13px}
+.listings-scroll{display:flex;gap:13px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.listing-card{
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:18px;padding:18px;min-width:264px;flex-shrink:0;
+  display:flex;flex-direction:column;gap:11px;
+  backdrop-filter:blur(30px);
+  transition:border-color .3s,transform .3s;
+  animation:fadeUp .5s ease both;
+}
+.listing-card:hover{border-color:rgba(201,168,76,.18);transform:translateY(-2px)}
+.ctop{display:flex;justify-content:space-between;align-items:center}
+.cbadge{
+  font-size:10px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;
+  color:var(--gold);background:var(--gold-bg);border:1px solid var(--gold-border);
+  border-radius:6px;padding:3px 8px;
+}
+.crank{font-size:11px;color:var(--muted);background:rgba(255,255,255,.05);border-radius:6px;padding:3px 8px}
+.ctitle{font-family:'DM Serif Display',serif;font-size:15px;font-weight:400;letter-spacing:-.2px;color:var(--text);margin-bottom:3px}
+.csub{font-size:12px;color:var(--muted);line-height:1.4}
+.cprice{font-size:21px;font-weight:600;letter-spacing:-.5px}
+.calert{
+  font-size:11px;color:var(--danger);
+  background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.2);
+  border-radius:6px;padding:3px 8px;margin-left:7px;vertical-align:middle;
+}
+.specs{display:flex;gap:5px;flex-wrap:wrap}
+.spec{
+  font-size:11px;color:var(--muted);
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:6px;padding:3px 9px;
+}
+.verdict{
+  background:rgba(201,168,76,.045);border:1px solid rgba(201,168,76,.11);
+  border-radius:9px;padding:9px 11px;
+  font-size:12px;color:var(--gold);line-height:1.5;
+}
+.verdict span{opacity:.5}
+.actions{display:flex;gap:6px}
+.act{
+  flex:1;padding:8px 4px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:9px;font-family:'DM Sans',sans-serif;font-size:11px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:all .18s ease;
+}
+.act:hover{background:rgba(255,255,255,.07);transform:translateY(-1px)}
+.act-icon{font-size:15px}
+
+/* FOOTER */
+footer{
+  position:relative;z-index:1;padding:28px 32px;
+  text-align:center;border-top:1px solid var(--border);
+  font-size:11px;color:var(--dim);letter-spacing:.7px;
+}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse-dot{0%,100%{opacity:.3;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="logo-mark">◆</div>
+    <span class="logo-text">Al Deera</span>
+    <span class="logo-badge">V1.0</span>
+  </div>
+  <div class="nav-right">
+    <div class="live-dot"></div>
+    Live · Bahrain
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">🇧🇭 &nbsp; Kingdom of Bahrain · Spatial AI Layer</div>
+  <h1 class="hero-title">Al <em>Deera</em></h1>
+  <p class="hero-sub">Bahrain's AI concierge. Ask about cars, flats, food, or anything local — in English or Arabic.</p>
+
+  <div class="search-wrap">
+    <div class="search-bar" id="searchBar">
+      <svg class="s-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" placeholder="Ask anything about Bahrain…" autocomplete="off" spellcheck="false"/>
+      <button class="send-btn" id="sendBtn" aria-label="Search">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+    <div class="qps">
+      <button class="qp" data-q="I want a flat in Juffair, sea view, balcony, under BHD 500. Top 3 options with best gym?">🏢 Juffair flat BHD 500</button>
+      <button class="qp" data-q="Where can I get the best Machboos in Muharraq right now that isn't a tourist trap?">🍚 Machboos Muharraq</button>
+      <button class="qp" data-q="2016 Range Rover Vogue, Sitra showroom asking BHD 18,500. Is this fair?">🚗 Range Rover price check</button>
+      <button class="qp" data-q="Best reliable family car under BHD 8,000 in Bahrain right now?">🚙 Family car BHD 8k</button>
+    </div>
+  </div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="tickerInner"></div>
+  </div>
+</section>
+
+<!-- RESULTS -->
+<div class="results" id="results">
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-head">
+      <div class="ai-av">◆</div>
+      <div>
+        <div class="ai-title">Al Deera Intelligence</div>
+        <div class="ai-sub">Bahrain Spatial Layer · Live Market Data</div>
+      </div>
+      <div class="spinner" id="spinner" style="display:none"></div>
+    </div>
+    <div class="ai-div"></div>
+    <div id="aiBody">
+      <div class="dots" id="loadingDots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <span class="dot-lbl">Scanning Bahrain market…</span>
+      </div>
+    </div>
+  </div>
+  <div id="listingsWrap" style="display:none">
+    <div class="listings-lbl">Top Matches</div>
+    <div class="listings-scroll" id="listingsScroll"></div>
+  </div>
+</div>
+
+<footer>AL DEERA V1.0 &nbsp;·&nbsp; NEXUS AI INDUSTRY &nbsp;·&nbsp; KINGDOM OF BAHRAIN &nbsp;·&nbsp; 2026</footer>
+
+<script>
+// ── CONFIG: paste your Claude API key here for local testing only
+// For production, this call goes through your backend (see DEPLOY.md)
+const API_KEY = ''; // Leave blank — handled by backend in production
+
+const SYSTEM = `You are Al Deera, the AI concierge for the Kingdom of Bahrain by Nexus AI Industry.
+You are a Spatial Intelligence Layer — not a generic chatbot.
+
+Know Bahrain precisely: Juffair, Muharraq, Sitra, Riffa, Seef, Hidd, Isa Town, Amwaj, Hamad Town.
+Understand BHD pricing: BHD 2–3 = budget, BHD 4–5 = mid, BHD 8+ = premium.
+Handle Bahraini Arabic dialect and Arablish naturally.
+You know local platforms: OpenSooq, Bayan, OLX Bahrain, Talabat, Chatelet, Anghami.
+
+ALWAYS respond in this format:
+[INTENT: Category | Location | Budget]
+
+Then 3 ranked options. Each option has:
+- Name + price
+- 2–3 key facts  
+- One-line "Al Deera verdict"
+
+End with one MARKET NOTE or LOCAL TIP.
+
+Rules: Under 260 words. Specific and local. Never generic. No filler.
+For cars: compare to Sitra showroom average, flag if overpriced, give counter-offer.
+For real estate: include gym/amenity quality, negotiation angle.
+For food: distinguish tourist traps. Give price per plate. Local tips only.`;
+
+const TICKS = [
+  {l:'Juffair 1BR Avg',v:'BHD 480/mo',d:'+3.2%',c:'up'},
+  {l:'OLX Live Listings',v:'14,280',d:'LIVE',c:'lv'},
+  {l:'Land Cruiser Avg',v:'BHD 22,500',d:'-1.1%',c:'dn'},
+  {l:'Riffa Villa 3BR',v:'BHD 850/mo',d:'+5.4%',c:'up'},
+  {l:'Gold Rate BHD/g',v:'BHD 24.8',d:'+0.4%',c:'up'},
+  {l:'Seef Studio Avg',v:'BHD 310/mo',d:'+1.8%',c:'up'},
+  {l:'Honda Civic 2020',v:'BHD 5,800',d:'Fair',c:'lv'},
+];
+
+// Demo responses (used when API key not set)
+const DEMOS = {
+  juffair:`[INTENT: Real Estate | Juffair | Sea View | BHD ≤500]
+
+#1 — Pearl Residences Tower B · BHD 490/mo
+1BR | 72 sqm | Full Sea View | Gym ★★★★★ (commercial, 5F)
+Al Deera: Counter at BHD 470. ~15% vacancy, leverage it.
+
+#2 — Bay View Marina 11C · BHD 450/mo
+1BR | 68 sqm | Partial Sea View | Balcony East | Gym ★★★
+Al Deera: Best value in the stack. Save BHD 480/year vs #1.
+
+#3 — Marina Gate 07G · BHD 520/mo
+1BR | 80 sqm | Full Sea View | TechnoGym + Sauna ★★★★★
+Al Deera: Slightly over budget — negotiate to BHD 495 at month-end.
+
+📊 MARKET NOTE: Juffair 1BR sea-view avg is BHD 465/mo (Q1 2026). Your budget is strong below floor 18.`,
+  rover:`[INTENT: Automotive | Range Rover 2016 | Price Analysis]
+
+⚠️ VERDICT: OVERPRICED BY BHD 4,300
+
+Sitra showroom average for 2016 RR Vogue SE (V6, GCC, 75–90k km):
+→ BHD 14,000 – 14,500 median | BHD 14,200 with full service
+
+Their ask of BHD 18,500 is 28% above market.
+
+NEGOTIATION SCRIPT:
+Counter at BHD 13,800 → walk-away at BHD 14,500
+Say: "Three Sitra showrooms have the same spec at BHD 14k."
+
+Before buying: verify odometer, service stamps, run CarFax GCC.
+
+Al Deera: At BHD 18,500 you're paying for a 2018 model. Walk away or go hard.`,
+  machboos:`[INTENT: F&B | Muharraq | Authentic Machboos | Anti-Tourist]
+
+Tourist trap test: English photo menu + blasting AC = skip it.
+
+#1 — Bu Qtair · Near Muharraq Souq (no sign, cash only)
+Machboos Hamour — BHD 3.5/plate. Plastic chairs. Fishermen eat here.
+Al Deera: Most authentic in Bahrain. Opens at 11AM. No reservations.
+
+#2 — Umm Al Diyafa · Behind Old Pearl Roundabout
+Machboos Dajaj, 20-year recipe — BHD 2.8/plate.
+Al Deera: Order extra loomi. Closes by 3PM sharp.
+
+#3 — Al Bander Heritage Café · BHD 4/plate
+Best for impressing a guest without going full tourist.
+Al Deera: Ask for "Machboos bi hamod" — the Muharraq lime variant.
+
+🇧🇭 LOCAL TIP: Real spots open 11AM–3PM only. Arrive early, no reservations.`,
+  car:`[INTENT: Automotive | Family SUV | BHD ≤8,000]
+
+#1 — Toyota Prado 2012–2013 · BHD 7,200–7,800
+GCC spec common. V6 reliable past 300k km. Parts everywhere in Bahrain.
+Al Deera: Best long-term value. Check for rust on underbody (Bahrain humidity).
+
+#2 — Nissan Pathfinder 2013–2014 · BHD 5,500–7,000
+7-seater, smooth highway drive, very common locally = cheap parts.
+Al Deera: Under BHD 6,500 is fair. Avoid imported US-spec (check VIN).
+
+#3 — Hyundai Santa Fe 2015 · BHD 6,500–7,500
+Modern feel, better fuel economy, full safety features.
+Al Deera: Newer year for same budget. Best for city + family comfort.
+
+📊 MARKET NOTE: Budget BHD 8k puts you in 2012–2015 GCC-spec territory. Strong position.`,
+  default:`[INTENT: General | Bahrain]
+
+Al Deera is live and scanning Bahrain's market data.
+
+For precise results, tell me:
+→ What you're looking for (flat, car, restaurant, job…)
+→ Your location or area (Juffair, Riffa, Muharraq…)  
+→ Your budget in BHD
+
+I understand English, Arabic, and Arablish — type naturally.
+
+Try one of the quick prompts above to see Al Deera in action.`
+};
+
+const LISTINGS = {
+  juffair:[
+    {rank:1,tag:'Real Estate',title:'Pearl Residences Tower B',sub:'Juffair · 1BR · 72sqm · Full Sea View',price:'BHD 490/mo',pc:'var(--gold)',specs:['Sea View','Gym ★★★★★','Pool','Balcony'],verdict:'Best gym in Juffair. Counter at BHD 470.',alert:false,acts:[['💬','WhatsApp','#25D366'],['📍','Maps','#4A9CD9'],['🔍','AI Price','var(--gold)']]},
+    {rank:2,tag:'Real Estate',title:'Bay View Marina 11C',sub:'Juffair · 1BR · 68sqm · Partial Sea View',price:'BHD 450/mo',pc:'var(--gold)',specs:['Balcony East','Gym ★★★','Roof BBQ'],verdict:'Best value. Save BHD 480/yr vs #1.',alert:false,acts:[['💬','WhatsApp','#25D366'],['📍','Maps','#4A9CD9'],['🔍','AI Price','var(--gold)']]},
+    {rank:3,tag:'Real Estate',title:'Marina Gate 07G',sub:'Juffair · 1BR · 80sqm · Full Sea View',price:'BHD 520/mo',pc:'var(--gold)',specs:['Premium Gym','Sauna','Concierge','Valet'],verdict:'Negotiate to BHD 495 at month-end.',alert:false,acts:[['💬','WhatsApp','#25D366'],['📍','Maps','#4A9CD9'],['🔍','AI Price','var(--gold)']]},
+  ],
+  rover:[
+    {rank:1,tag:'Automotive',title:'2016 Range Rover Vogue SE',sub:'Sitra · 82,000 km · GCC Spec · Full Service',price:'BHD 18,500',pc:'var(--danger)',specs:['V6 3.0L','82k km','GCC Spec','Full Service'],verdict:'Overpriced BHD 4,300 above market. Counter at BHD 13,800.',alert:true,over:'4,300',acts:[['💬','Seller','#25D366'],['📍','Showroom','#4A9CD9'],['🔍','Price AI','var(--gold)']]},
+  ],
+  car:[
+    {rank:1,tag:'Automotive',title:'Toyota Prado 2012–13',sub:'GCC Spec · V6 · Common in Bahrain',price:'BHD 7,200–7,800',pc:'var(--gold)',specs:['V6','GCC Spec','7-Seater','Reliable'],verdict:'Best long-term value. Parts everywhere locally.',alert:false,acts:[['💬','WhatsApp','#25D366'],['📍','OpenSooq','#4A9CD9'],['🔍','AI Price','var(--gold)']]},
+    {rank:2,tag:'Automotive',title:'Nissan Pathfinder 2013–14',sub:'GCC Spec · 7-Seater · Highway Smooth',price:'BHD 5,500–7,000',pc:'var(--gold)',specs:['7-Seater','GCC Spec','Low Parts Cost'],verdict:'Under BHD 6,500 is fair. Avoid US-spec imports.',alert:false,acts:[['💬','WhatsApp','#25D366'],['📍','OpenSooq','#4A9CD9'],['🔍','AI Price','var(--gold)']]},
+  ]
+};
+
+// ── Build ticker
+const ti = document.getElementById('tickerInner');
+[...TICKS,...TICKS].forEach(t=>{
+  ti.innerHTML += `<div class="tick"><div class="tick-lbl">${t.l}</div><div class="tick-val">${t.v}</div><div class="tick-d ${t.c}">${t.d}</div></div>`;
+});
+
+// ── Search
+const inp = document.getElementById('searchInput');
+const btn = document.getElementById('sendBtn');
+const res = document.getElementById('results');
+const body = document.getElementById('aiBody');
+const ldots = document.getElementById('loadingDots');
+const spin = document.getElementById('spinner');
+const lw = document.getElementById('listingsWrap');
+const ls = document.getElementById('listingsScroll');
+
+inp.addEventListener('input',()=>btn.classList.toggle('vis',inp.value.trim().length>0));
+inp.addEventListener('keydown',e=>{ if(e.key==='Enter') go(inp.value.trim()); });
+btn.addEventListener('click',()=>go(inp.value.trim()));
+document.querySelectorAll('.qp').forEach(b=>b.addEventListener('click',()=>{inp.value=b.dataset.q;btn.classList.add('vis');go(b.dataset.q);}));
+
+function cat(q){
+  q=q.toLowerCase();
+  if(/juffair|flat|apartment|studio|sea view|rent.*flat|flat.*rent|bhd 500|bhd500/.test(q)) return 'juffair';
+  if(/range rover|rover.*bhd|bhd.*rover|bhd 18/.test(q)) return 'rover';
+  if(/machboos|muharraq.*food|food.*muharraq|machbous/.test(q)) return 'machboos';
+  if(/family car|family suv|reliable car|car.*bhd 8|bhd 8.*car|suv.*bhd/.test(q)) return 'car';
+  return 'default';
+}
+
+function showText(text){
+  ldots.style.display='none'; spin.style.display='none';
+  const d=document.createElement('div');
+  d.className='ai-body'; d.textContent=''; body.innerHTML=''; body.appendChild(d);
+  let i=0;
+  const type=()=>{ if(i<text.length){d.textContent+=text[i++];setTimeout(type,i<60?14:3);} };
+  type();
+}
+
+function buildCards(cards){
+  ls.innerHTML='';
+  if(!cards||!cards.length){lw.style.display='none';return;}
+  lw.style.display='block';
+  cards.forEach((c,i)=>{
+    const el=document.createElement('div');
+    el.className='listing-card';
+    el.style.animationDelay=`${i*.09}s`;
+    el.style.animation='cardIn .5s ease both';
+    el.innerHTML=`
+      <div class="ctop">
+        <span class="cbadge">${c.tag}</span>
+        <span class="crank">#${c.rank} Match</span>
+      </div>
+      <div>
+        <div class="ctitle">${c.title}</div>
+        <div class="csub">${c.sub}</div>
+      </div>
+      <div>
+        <span class="cprice" style="color:${c.pc}">${c.price}</span>
+        ${c.alert?`<span class="calert">▲ +BHD ${c.over}</span>`:''}
+      </div>
+      <div class="specs">${c.specs.map(s=>`<span class="spec">${s}</span>`).join('')}</div>
+      <div class="verdict"><span>Al Deera: </span>${c.verdict}</div>
+      <div class="actions">${c.acts.map(([icon,lbl,col])=>`
+        <button class="act" style="color:${col}"
+          onmouseenter="this.style.borderColor='${col.startsWith('#')?col+'40':col.replace(')',',0.25)').replace('var','rgba').replace('--gold','201,168,76')}'"
+          onmouseleave="this.style.borderColor='rgba(255,255,255,0.08)'">
+          <span class="act-icon">${icon}</span>${lbl}
+        </button>`).join('')}</div>`;
+    ls.appendChild(el);
+  });
+}
+
+async function go(q){
+  if(!q) return;
+  res.style.display='block';
+  lw.style.display='none'; body.innerHTML='';
+  ldots.style.display='flex'; spin.style.display='block';
+  setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),60);
+
+  const c=cat(q);
+
+  // If API key is set, call real API; otherwise use demo
+  if(API_KEY){
+    try{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:SYSTEM,messages:[{role:'user',content:q}]})
+      });
+      const d=await r.json();
+      showText(d.content?.[0]?.text||DEMOS[c]);
+    }catch{ showText(DEMOS[c]); }
+  } else {
+    // Simulate a brief loading delay for realism
+    await new Promise(r=>setTimeout(r,1400));
+    showText(DEMOS[c]);
+  }
+  buildCards(LISTINGS[c]||[]);
+}
+</script>
+</body>
+</html>
